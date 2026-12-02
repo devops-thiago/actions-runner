@@ -29,6 +29,9 @@ if [ -z "$RUNNER_TOKEN" ] || [ "$RUNNER_TOKEN" = "null" ]; then
   exit 1
 fi
 
+# Drop stale registration state from a previous container start
+rm -f .runner .credentials .credentials_rsaparams
+
 EXTRA_ARGS=()
 if [ "${RUNNER_EPHEMERAL:-false}" = "true" ]; then
   EXTRA_ARGS+=(--ephemeral)
@@ -40,6 +43,7 @@ fi
   --name "${RUNNER_NAME_PREFIX:-gh-runner}-${HOSTNAME}" \
   --labels "${RUNNER_LABELS:-self-hosted,linux}" \
   --replace \
+  --disableupdate \
   "${EXTRA_ARGS[@]}"
 
 ./run.sh &

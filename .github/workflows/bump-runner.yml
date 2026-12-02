@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  actions: write # dispatch release.yml on the new tag
 
 concurrency:
   group: bump-runner
@@ -84,3 +85,12 @@ jobs:
 
           git push origin HEAD:main
           git push origin "v${VERSION}"
+
+      # A tag pushed with GITHUB_TOKEN does not trigger release.yml's `push`
+      # event, so start the release explicitly on the new tag.
+      - name: Dispatch release
+        if: steps.versions.outputs.bump == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.versions.outputs.latest }}
+        run: gh workflow run release.yml --ref "v${VERSION}"

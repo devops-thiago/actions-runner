@@ -1,10 +1,17 @@
 name: Release
 
-# Publishes images only when bump-runner (or a human) pushes a v* tag
-# matching an actions/runner release. Pushes to main must not release.
+# Publishes images only for v* tags matching an actions/runner release.
+# Pushes to main must not release.
+#
+# bump-runner pushes its tags with GITHUB_TOKEN, and GitHub does not start
+# workflows from events created by GITHUB_TOKEN -- so its tag push alone never
+# reaches this workflow. It dispatches this workflow on the tag explicitly
+# instead (workflow_dispatch is the exception to that rule). A tag pushed by a
+# human still triggers it through `push`.
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
 
 env:
   REGISTRY: ghcr.io
@@ -12,6 +19,8 @@ env:
 
 jobs:
   build-push:
+    # A manual dispatch must target a tag, never a branch.
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
       contents: read
