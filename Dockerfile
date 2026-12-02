@@ -5,6 +5,8 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
+      apt=3.2.1ubuntu0.1 \
+      libapt-pkg7.0=3.2.1ubuntu0.1 \
       curl=8.18.0-1ubuntu2.8 \
       ca-certificates=20261130ubuntu0.26.04.1 \
       gpg=2.4.8-4ubuntu3.1 \
