@@ -11,6 +11,30 @@ services:
       RUNNER_NAME_PREFIX: ${RUNNER_NAME_PREFIX:-gh-runner}
       RUNNER_LABELS: ${RUNNER_LABELS:-self-hosted,linux}
       RUNNER_EPHEMERAL: ${RUNNER_EPHEMERAL:-false}
+    # The host's Docker socket, so workflows can build and push images. The
+    # runner image ships only the Docker CLI; the daemon is the host's.
+    #
+    # SECURITY: this grants every workflow that runs here effective root on the
+    # host -- a job can start a privileged container or bind-mount /. It is only
+    # acceptable because this runner serves a single private repository whose
+    # workflow changes go through review. Do not attach it to a runner that
+    # accepts fork pull requests.
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    # The socket is owned by root:<docker gid> with group rw, so the
+    # unprivileged runner user needs that GID.
+    #
+    # It currently works on this host even without group_add, but only by
+    # coincidence: `useradd runner` produced uid/gid 1001 and the host's docker
+    # group is also 1001. That collision is an accident of ordering -- a host
+    # where docker landed on 999 or 998, which is common, would fail with
+    # permission denied on the socket. Setting it explicitly makes the access
+    # intentional and portable.
+    #
+    # DOCKER_GID must match `getent group docker` on the host; the kernel checks
+    # the numeric ID, not the name.
+    group_add:
+      - "${DOCKER_GID:-1001}"
     networks:
       - root_proxy
     restart: unless-stopped
