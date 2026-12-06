@@ -21,7 +21,7 @@ RUN apt-get update && \
       software-properties-common=0.120.2 \
       openssh-client=1:10.2p1-2ubuntu3.8 \
       pkg-config=2.5.1-4 \
-      libssl-dev=3.5.5-1ubuntu3.7 \
+      libssl-dev=3.5.5-1ubuntu3.8 \
       gcc=4:15.2.0-5ubuntu1 \
       g++=4:15.2.0-5ubuntu1 \
       make=4.4.1-3 \
