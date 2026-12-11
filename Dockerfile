@@ -65,7 +65,7 @@ https://download.docker.com/linux/ubuntu ${VERSION_CODENAME} stable" \
     rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/* && \
     docker --version && docker buildx version
 
-ARG RUNNER_VERSION=2.338.2
+ARG RUNNER_VERSION=2.339.0
 
 # Fixed UID/GID so USER can be numeric (resolvable without /etc/passwd).
 RUN groupadd -g 1001 runner && useradd -m -u 1001 -g 1001 runner
